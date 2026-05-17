@@ -8,13 +8,13 @@ class MiniMaxClient:
         self,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
-        parse_model: str = "MiniMax-Text-01",
-        reply_model: str = "MiniMax-M2.7"
+        parse_model: Optional[str] = None,
+        reply_model: Optional[str] = None
     ):
         self.api_key = api_key or os.getenv("MINIMAX_API_KEY")
         self.base_url = base_url or os.getenv("MINIMAX_API_BASE", "https://api.minimax.chat/v1")
-        self.parse_model = parse_model
-        self.reply_model = reply_model
+        self.parse_model = parse_model or os.getenv("MINIMAX_PARSE_MODEL", "MiniMax-M2.7")
+        self.reply_model = reply_model or os.getenv("MINIMAX_REPLY_MODEL", "MiniMax-M2.7")
 
     def _post(self, url: str, **kwargs):
         return requests.post(url, **kwargs)

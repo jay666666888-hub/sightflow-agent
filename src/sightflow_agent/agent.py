@@ -292,10 +292,9 @@ class VisionAgent:
 
         store.add_message(contact, "assistant", reply)
 
-        import random
+        import random, time
         delay = random.uniform(config["min_delay"], config["max_delay"])
-        import asyncio
-        asyncio.sleep(delay)
+        time.sleep(delay)
 
         return reply
     
