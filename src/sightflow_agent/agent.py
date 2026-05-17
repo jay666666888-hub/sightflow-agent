@@ -259,9 +259,45 @@ class VisionAgent:
     
     def _ai_reply(self, messages: List[Message]) -> Optional[str]:
         """AI 生成回复"""
-        # TODO: 集成本地 AI 模型
-        # 暂时返回 None，表示不回复
-        return None
+        if not messages:
+            return None
+
+        import os
+        from .config_loader import merge_config, should_skip
+        from .storage.history_store import HistoryStore
+        from .ai_integration import MiniMaxClient
+
+        contact = messages[0].sender
+        ocr_text = "\n".join(m.text for m in messages)
+
+        config = merge_config(contact)
+        if not config:
+            return None
+
+        db_path = os.getenv("HISTORY_DB", "data/chat_history.db")
+        store = HistoryStore(db_path)
+
+        if should_skip(contact, ocr_text, store):
+            logger.info(f"[VisionAgent] OCR 未变，跳过 {contact}")
+            return None
+
+        history = store.get_history(contact)
+
+        client = MiniMaxClient()
+        reply = client.two_phase_reply(
+            ocr_text=ocr_text,
+            system_prompt=config["system_prompt"],
+            history=history
+        )
+
+        store.add_message(contact, "assistant", reply)
+
+        import random
+        delay = random.uniform(config["min_delay"], config["max_delay"])
+        import asyncio
+        asyncio.sleep(delay)
+
+        return reply
     
     def on_unread(self, callback: Callable):
         """设置未读消息回调"""

@@ -1,0 +1,8 @@
+{
+    "contacts": {
+        "张三": {
+            "role": "friend",
+            "enabled": true
+        }
+    }
+}
